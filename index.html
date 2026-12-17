@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>系统观察手记 · Chapter 01 思维测试</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <button type="button" class="brand" id="btnBrandHome" title="回到章节首页">
+        <span class="brand-mark" aria-hidden="true">◇</span>
+        <span class="brand-text">系统观察手记</span>
+      </button>
+      <div class="topbar-actions">
+        <button type="button" class="btn-ghost btn-sm" id="btnExportJson" title="导出本地存档 (JSON)">备份存档</button>
+        <label class="btn-ghost btn-sm file-btn" title="从 JSON 文件恢复存档">
+          导入存档
+          <input type="file" id="inputImportJson" accept=".json,application/json" hidden />
+        </label>
+        <button type="button" class="btn-ghost btn-sm" id="btnToggleTheme" title="切换浅色 / 暗色主题">暗色模式</button>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <!-- ==================== VIEW 1: 章节选择首页 ==================== -->
+      <section id="view-chapters" class="view">
+        <div class="hero-block">
+          <p class="eyebrow">SELECT CHAPTER</p>
+          <h1 class="page-title">选择章节</h1>
+          <p class="page-lead">一个给系统成员轮流记录、对照彼此视角的轻量小游戏。数据只留在当前设备。</p>
+        </div>
+
+        <div class="chapter-grid">
+          <article class="chapter-card chapter-active" id="cardChapter1">
+            <div class="chapter-head">
+              <span class="chapter-num">CHAPTER 01</span>
+              <span class="status-pill" id="ch1StatusPill">尚未记录</span>
+            </div>
+            <h2 class="chapter-title">思维测试</h2>
+            <p class="chapter-desc">
+              你们每个人之间的思维有什么差异呢？可以来试试看。
+            </p>
+            <div class="chapter-meta">
+              <span>14 题 · 双六边形图谱</span>
+              <span>感知与思维 × 立场与社会化</span>
+            </div>
+            <div class="chapter-actions">
+              <button type="button" class="btn-primary" id="btnEnterCh1">进入章节</button>
+              <button type="button" class="btn-secondary hidden" id="btnQuickCompare">直接查看对比图</button>
+            </div>
+          </article>
+
+          <article class="chapter-card chapter-locked" aria-disabled="true">
+            <div class="chapter-head">
+              <span class="chapter-num">CHAPTER 02</span>
+              <span class="status-pill status-muted">待开启</span>
+            </div>
+            <h2 class="chapter-title">未命名章节</h2>
+            <p class="chapter-desc">
+              留给未来的第二部分玩法。
+            </p>
+            <div class="chapter-meta">
+              <span>敬请期待</span>
+            </div>
+          </article>
+        </div>
+
+        <footer class="local-note">
+          <span>本地隐私说明：</span>所有成员名称与答题记录均仅存于当前浏览器的本地存储，不联网、不上传。随时可用右上角「备份存档」保存 JSON 文件。
+        </footer>
+      </section>
+
+      <!-- ==================== VIEW 2: 第一章开场与成员管理 ==================== -->
+      <section id="view-hub" class="view hidden">
+        <div class="subpage-nav">
+          <button type="button" class="btn-ghost btn-sm" id="btnHubBack">← 返回章节选择</button>
+          <span class="crumb-label">CHAPTER 01 · 思维测试</span>
+        </div>
+
+        <div class="intro-box">
+          <p class="eyebrow">CHAPTER 01</p>
+          <h1 class="page-title">思维测试</h1>
+          <p class="intro-quote">「你们每个人之间的思维有什么差异呢？可以来试试看。」</p>
+          <p class="intro-sub">
+            每次接管时，输入自己的名字即可作答；中途可随时暂存退出。答题过程不会显示其他成员的选择，所有想参与的成员完成后，可生成双六边形对比图。
+          </p>
+        </div>
+
+        <div class="hub-grid">
+          <!-- 左侧：开始答题表单 -->
+          <div class="panel">
+            <h2 class="panel-title">开始一轮答题</h2>
+            <form id="formStartMember" class="member-form" autocomplete="off">
+              <div class="field">
+                <label for="inputMemberName" class="field-label">当前答题的成员名</label>
+                <input
+                  id="inputMemberName"
+                  type="text"
+                  maxlength="24"
+                  placeholder="输入你的名字或代号..."
+                  class="text-input"
+                  required
+                />
+              </div>
+
+              <div class="field">
+                <span class="field-label">选择代表色（用于多边形图）</span>
+                <div id="colorPicker" class="color-picker" role="radiogroup" aria-label="成员代表色"></div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn-primary btn-full">开始答题（共 14 题）</button>
+              </div>
+              <p class="field-hint" id="memberFormHint">如果输入已存在的成员名，将继续该成员的暂存进度或进入重新作答。</p>
+            </form>
+          </div>
+
+          <!-- 右侧：已参与成员与对比入口 -->
+          <div class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title">已记录的成员</h2>
+              <span class="count-tag" id="memberCountTag">0 位</span>
+            </div>
+
+            <div id="memberList" class="member-list"></div>
+
+            <div class="hub-compare-bar">
+              <button type="button" class="btn-primary btn-full" id="btnGoCompare" disabled>
+                查看对比结果
+              </button>
+              <p class="field-hint" id="compareHint">至少有 1 位成员完成全部 14 题后可查看图谱；2 位及以上可互相对比。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: 答题界面 ==================== -->
+      <section id="view-quiz" class="view hidden">
+        <div class="quiz-topbar">
+          <div class="quiz-member-pill">
+            <span class="color-dot" id="quizMemberDot"></span>
+            <span id="quizMemberName">成员</span>
+          </div>
+          <div class="quiz-progress-meta">
+            <span class="quiz-section-tag" id="quizSectionTag">感知与思维</span>
+            <span class="quiz-counter" id="quizCounter">01 / 14</span>
+          </div>
+          <button type="button" class="btn-ghost btn-sm" id="btnSaveAndExit">暂存并返回</button>
+        </div>
+
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="quizProgressFill"></div>
+        </div>
+
+        <article class="quiz-card">
+          <div class="question-index" id="quizQuestionNumber">Q01</div>
+          <h2 class="question-prompt" id="quizQuestionPrompt">题目加载中...</h2>
+          <div class="options-grid" id="quizOptionsGrid"></div>
+        </article>
+
+        <div class="quiz-footer">
+          <button type="button" class="btn-secondary" id="btnPrevQ">← 上一题</button>
+          <span class="autosave-note" id="quizAutosaveNote">已自动保存在本地</span>
+          <button type="button" class="btn-primary" id="btnNextQ">下一题 →</button>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 4: 单人完成页 ==================== -->
+      <section id="view-complete" class="view hidden">
+        <div class="complete-card">
+          <p class="eyebrow">RECORD SAVED</p>
+          <h1 class="page-title">
+            <span class="color-dot dot-lg" id="completeMemberDot"></span>
+            <span id="completeMemberName">成员</span> 已完成本轮测试
+          </h1>
+          <p class="page-lead">你的选择已经保存。下面先预览你自己的双六边形轮廓，之后可以回到首页换下一位成员答题，或直接前往对比结果。</p>
+
+          <div class="dual-radar-grid compact-radars">
+            <div class="radar-panel">
+              <div class="radar-head">
+                <h3>感知与思维</h3>
+                <span>怎么看世界</span>
+              </div>
+              <div class="radar-svg-wrap" id="completeRadarPerception"></div>
+            </div>
+            <div class="radar-panel">
+              <div class="radar-head">
+                <h3>立场与社会化</h3>
+                <span>怎么对待他人、规则与善恶</span>
+              </div>
+              <div class="radar-svg-wrap" id="completeRadarStance"></div>
+            </div>
+          </div>
+
+          <div class="complete-actions">
+            <button type="button" class="btn-secondary" id="btnCompleteHome">回到首页（换另一位成员答题）</button>
+            <button type="button" class="btn-primary" id="btnCompleteCompare">查看成员对比结果</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 5: 对比结果与导出页 ==================== -->
+      <section id="view-compare" class="view hidden">
+        <div class="subpage-nav compare-nav">
+          <div class="nav-left">
+            <button type="button" class="btn-ghost btn-sm" id="btnCompareToHub">← 返回第一章</button>
+            <button type="button" class="btn-ghost btn-sm" id="btnCompareToChapters">章节首页</button>
+          </div>
+          <div class="nav-right">
+            <button type="button" class="btn-primary btn-sm" id="btnExportPng">导出对比图 (PNG)</button>
+          </div>
+        </div>
+
+        <div class="compare-header">
+          <div>
+            <p class="eyebrow">COMPARISON · CHAPTER 01</p>
+            <h1 class="page-title">成员思维与立场对比</h1>
+          </div>
+          <p class="compare-tip">点击下方成员标签可自由勾选 / 取消，单独查看或任意组合互相对比。</p>
+        </div>
+
+        <!-- 成员勾选筛选栏 -->
+        <div class="filter-bar">
+          <div class="filter-pills" id="compareMemberPills"></div>
+          <div class="filter-quick">
+            <button type="button" class="btn-ghost btn-xs" id="btnSelectAllMembers">全选</button>
+            <button type="button" class="btn-ghost btn-xs" id="btnClearMembers">清空</button>
+          </div>
+        </div>
+
+        <!-- 双六边形对比图 -->
+        <div class="dual-radar-grid">
+          <div class="radar-panel">
+            <div class="radar-head">
+              <h2>感知与思维</h2>
+              <span>怎么看世界（8 题）</span>
+            </div>
+            <div class="radar-svg-wrap" id="compareRadarPerception"></div>
+            <div class="score-table-wrap" id="scoreTablePerception"></div>
+          </div>
+
+          <div class="radar-panel">
+            <div class="radar-head">
+              <h2>立场与社会化</h2>
+              <span>怎么对待他人、规则与善恶（6 题）</span>
+            </div>
+            <div class="radar-svg-wrap" id="compareRadarStance"></div>
+            <div class="score-table-wrap" id="scoreTableStance"></div>
+          </div>
+        </div>
+
+        <!-- 差异与共识摘要 -->
+        <section class="insights-section" id="insightsSection">
+          <h2 class="section-heading">差异与共识观察</h2>
+          <div class="insights-grid" id="insightsGrid"></div>
+        </section>
+
+        <!-- 逐题答案对比矩阵 -->
+        <section class="matrix-section">
+          <div class="matrix-head">
+            <h2 class="section-heading">逐题选择对照</h2>
+            <div class="matrix-tabs" role="tablist">
+              <button type="button" class="tab-btn active" data-filter="all">全部 (14)</button>
+              <button type="button" class="tab-btn" data-filter="diff">只看分歧题</button>
+              <button type="button" class="tab-btn" data-filter="same">只看一致题</button>
+            </div>
+          </div>
+          <div id="answerMatrix" class="answer-matrix"></div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <!-- 轻量提示条 -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="./questions.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
